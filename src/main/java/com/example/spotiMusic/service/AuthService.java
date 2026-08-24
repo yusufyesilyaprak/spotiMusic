@@ -67,10 +67,11 @@ public class AuthService implements IAuthService {
         // 3. Generate JWT if credentials are correct
         String jwtToken = jwtService.generateToken(userEntity.getEmail());
 
-        // 4. Return response in the required format
+        // 4. Return response in the required format, now including the user's role
         return LoginResponse.builder()
                 .accessToken(jwtToken)
                 .tokenType("Bearer")
+                .role(userEntity.getRole())
                 .build();
     }
 }

@@ -1,0 +1,78 @@
+<main class="page-shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">SpotiMusic Admin Panel</p>
+      <h1>Welcome to the world of music.</h1>
+      <p class="hero-copy">
+        Log in to the system or create a new account to continue.
+      </p>
+    </div>
+
+    <div class="status-card">
+      <span class="status-label">Status Information</span>
+      <p>{{ statusMessage }}</p>
+    </div>
+  </section>
+
+  <section *ngIf="errorMessage" class="alert error">{{ errorMessage }}</section>
+
+  <section class="grid">
+    <!-- REGISTER PANEL -->
+    <article class="panel">
+      <h2>User Registration</h2>
+      <form novalidate [formGroup]="registerForm" (ngSubmit)="register()">
+        <label>
+          <span>First Name</span>
+          <input type="text" formControlName="firstName" placeholder="e.g. John" />
+          <small class="field-error" *ngIf="isInvalid(registerForm.controls.firstName)">
+            {{ getControlError(registerForm.controls.firstName) }}
+          </small>
+        </label>
+        <label>
+          <span>Last Name</span>
+          <input type="text" formControlName="lastName" placeholder="e.g. Doe" />
+          <small class="field-error" *ngIf="isInvalid(registerForm.controls.lastName)">
+            {{ getControlError(registerForm.controls.lastName) }}
+          </small>
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="example@mail.com" />
+          <small class="field-error" *ngIf="isInvalid(registerForm.controls.email)">
+            {{ getControlError(registerForm.controls.email) }}
+          </small>
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" formControlName="password" placeholder="At least 8 characters" />
+          <small class="field-error" *ngIf="isInvalid(registerForm.controls.password)">
+            {{ getControlError(registerForm.controls.password) }}
+          </small>
+        </label>
+        <button type="submit">Create Account</button>
+      </form>
+    </article>
+
+    <!-- LOGIN PANEL -->
+    <article class="panel">
+      <h2>Log In</h2>
+      <form novalidate [formGroup]="loginForm" (ngSubmit)="login()">
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="example@mail.com" />
+          <small class="field-error" *ngIf="isInvalid(loginForm.controls.email)">
+            {{ getControlError(loginForm.controls.email) }}
+          </small>
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" formControlName="password" placeholder="Your password" />
+          <small class="field-error" *ngIf="isInvalid(loginForm.controls.password)">
+            {{ getControlError(loginForm.controls.password) }}
+          </small>
+        </label>
+        <button type="submit">Log In</button>
+      </form>
+    </article>
+  </section>
+</main>

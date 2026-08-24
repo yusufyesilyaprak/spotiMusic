@@ -1,0 +1,139 @@
+<main class="page-shell">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Control Panel</p>
+      <h1>Database Management</h1>
+    </div>
+
+    <div class="status-card">
+      <p class="token-state active">Active Session</p>
+      <p>{{ statusMessage }}</p>
+      <button type="button" class="ghost-button" (click)="logout()">Logout</button>
+    </div>
+  </section>
+
+  <section *ngIf="errorMessage" class="alert error">{{ errorMessage }}</section>
+
+  <!-- ADMIN MANAGEMENT GRID (Visible only to ADMIN) -->
+  <section class="grid" *ngIf="isAdmin">
+    <!-- ADD ARTIST -->
+    <article class="panel">
+      <h2>Add Artist</h2>
+      <form [formGroup]="artistForm" (ngSubmit)="createArtist()">
+        <label><span>Artist Name</span><input type="text" formControlName="name" placeholder="The Weeknd" /></label>
+        <label><span>Country</span><input type="text" formControlName="country" placeholder="Canada" /></label>
+        <label><span>Birth Date</span><input type="date" formControlName="birthDate" /></label>
+        <label><span>Biography</span><textarea formControlName="biography" rows="4" placeholder="Short biography"></textarea></label>
+        <button type="submit">Create Artist</button>
+      </form>
+    </article>
+
+    <!-- ADD CATEGORY -->
+    <article class="panel">
+      <h2>Add Category</h2>
+      <form [formGroup]="categoryForm" (ngSubmit)="createCategory()">
+        <label><span>Category Name</span><input type="text" formControlName="name" placeholder="Pop" /></label>
+        <label><span>Description</span><textarea formControlName="description" rows="4" placeholder="Category notes"></textarea></label>
+        <button type="submit">Create Category</button>
+      </form>
+    </article>
+
+    <!-- ADD SONG -->
+    <article class="panel wide">
+      <div class="panel-heading"><h2>Add Song</h2></div>
+      <form class="song-form" [formGroup]="songForm" (ngSubmit)="createSong()">
+        <label><span>Song Name</span><input type="text" formControlName="name" placeholder="Blinding Lights" /></label>
+        <label><span>Duration (sec)</span><input type="number" formControlName="duration" placeholder="200" /></label>
+        <label><span>Release Date</span><input type="date" formControlName="releaseDate" /></label>
+
+        <label><span>Artist</span>
+          <select formControlName="artistId">
+            <option [ngValue]="0">Select an artist</option>
+            <option *ngFor="let artist of artists" [ngValue]="artist.id">{{ artist.name }}</option>
+          </select>
+        </label>
+
+        <label><span>Category</span>
+          <select formControlName="categoryId">
+            <option [ngValue]="0">Select a category</option>
+            <option *ngFor="let category of categories" [ngValue]="category.id">{{ category.name }}</option>
+          </select>
+        </label>
+
+        <label class="checkbox-row"><input type="checkbox" formControlName="active" /><span>Active Song</span></label>
+        <button type="submit" class="accent-button">Create Song</button>
+      </form>
+    </article>
+  </section>
+
+  <!-- USER PLAYLIST GRID (Visible to EVERYONE) -->
+  <section class="grid lower-grid">
+    <!-- CREATE PLAYLIST -->
+    <article class="panel">
+      <h2>Create Playlist</h2>
+      <form [formGroup]="playlistForm" (ngSubmit)="createPlaylist()">
+        <label><span>Playlist Name</span><input type="text" formControlName="name" placeholder="My Favorites" /></label>
+        <label><span>Description</span><textarea formControlName="description" rows="4" placeholder="Vibes..." style="min-height: 80px;"></textarea></label>
+        <button type="submit">Create Playlist</button>
+      </form>
+    </article>
+
+    <!-- ADD SONG TO PLAYLIST -->
+    <article class="panel">
+      <h2>Add Song to Playlist</h2>
+      <form [formGroup]="addToPlaylistForm" (ngSubmit)="addSongToPlaylist()">
+        <label><span>Select Playlist</span>
+          <select formControlName="playlistId">
+            <option [ngValue]="0">Select a playlist</option>
+            <option *ngFor="let p of playlists" [ngValue]="p.id">{{ p.name }}</option>
+          </select>
+        </label>
+        <label><span>Select Song</span>
+          <select formControlName="songId">
+            <option [ngValue]="0">Select a song</option>
+            <option *ngFor="let s of songs" [ngValue]="s.id">{{ s.name }}</option>
+          </select>
+        </label>
+        <button type="submit" class="accent-button">Add to Playlist</button>
+      </form>
+    </article>
+
+    <!-- MY PLAYLISTS -->
+    <article class="panel wide">
+      <div class="panel-heading"><h2>My Playlists</h2></div>
+      <div *ngIf="playlists.length === 0" class="empty-state">You haven't created any playlists yet.</div>
+      <div class="song-list" *ngIf="playlists.length > 0">
+        <article class="song-card" *ngFor="let playlist of playlists">
+          <div class="song-topline">
+            <h3>{{ playlist.name }}</h3>
+          </div>
+          <p>{{ playlist.description || 'No description provided.' }}</p>
+        </article>
+      </div>
+    </article>
+  </section>
+
+  <!-- ALL SONGS LIST (Visible only to ADMIN) -->
+  <section class="grid lower-grid" *ngIf="isAdmin">
+    <article class="panel wide" style="grid-column: span 4;">
+      <div class="panel-heading">
+        <h2>All System Songs</h2>
+        <button type="button" class="ghost-button" (click)="refreshAll()">Refresh All Data</button>
+      </div>
+
+      <div *ngIf="loadingSongs" class="empty-state">Loading songs...</div>
+      <div *ngIf="!loadingSongs && songs.length === 0" class="empty-state">No songs registered in the system yet.</div>
+
+      <div class="song-list" *ngIf="songs.length > 0">
+        <article class="song-card" *ngFor="let song of songs; trackBy: trackBySongId">
+          <div class="song-topline">
+            <h3>{{ song.name }}</h3>
+            <span class="pill" [class.inactive]="!song.active">{{ song.active ? 'Active' : 'Inactive' }}</span>
+          </div>
+          <p>{{ song.artist.name }} • {{ song.category.name }}</p>
+          <p>Duration: {{ song.duration }} sec | Release: {{ song.releaseDate || 'Not specified' }}</p>
+        </article>
+      </div>
+    </article>
+  </section>
+</main>

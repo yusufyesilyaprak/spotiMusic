@@ -2,9 +2,10 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+// --- AUTHENTICATION INTERFACES ---
 export interface LoginRequest {
   email: string;
-  password: string;
+  password: string
 }
 
 export interface RegisterRequest {
@@ -17,8 +18,10 @@ export interface RegisterRequest {
 export interface LoginResponse {
   accessToken: string;
   tokenType: string;
+  role: string;
 }
 
+// --- ENTITY INTERFACES ---
 export interface Artist {
   id: number;
   name: string;
@@ -49,6 +52,13 @@ export interface Song {
   };
 }
 
+export interface Playlist {
+  id: number;
+  name: string;
+  description: string | null;
+}
+
+// --- CREATION REQUEST INTERFACES ---
 export interface CreateArtistRequest {
   name: string;
   country: string;
@@ -70,11 +80,17 @@ export interface CreateSongRequest {
   categoryId: number;
 }
 
+export interface CreatePlaylistRequest {
+  name: string;
+  description: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:8080/api';
 
+  // --- AUTH ENDPOINTS ---
   register(payload: RegisterRequest): Observable<unknown> {
     return this.http.post(`${this.baseUrl}/auth/register`, payload);
   }
@@ -83,27 +99,51 @@ export class ApiService {
     return this.http.post<LoginResponse>(`${this.baseUrl}/auth/login`, payload);
   }
 
+  // --- SONG ENDPOINTS ---
   getSongs(): Observable<Song[]> {
     return this.http.get<Song[]>(`${this.baseUrl}/songs/getAll`);
   }
 
-  getArtists(): Observable<Artist[]> {
-    return this.http.get<Artist[]>(`${this.baseUrl}/artists/getAll`);
+  createSong(payload: CreateSongRequest): Observable<Song> {
+    return this.http.post<Song>(`${this.baseUrl}/songs/create`, payload);
   }
 
-  getCategories(): Observable<Category[]> {
-    return this.http.get<Category[]>(`${this.baseUrl}/categories/getAll`);
+  // --- ARTIST ENDPOINTS ---
+  getArtists(): Observable<Artist[]> {
+    return this.http.get<Artist[]>(`${this.baseUrl}/artists/getAll`);
   }
 
   createArtist(payload: CreateArtistRequest): Observable<Artist> {
     return this.http.post<Artist>(`${this.baseUrl}/artists/create`, payload);
   }
 
+  // --- CATEGORY ENDPOINTS ---
+  getCategories(): Observable<Category[]> {
+    return this.http.get<Category[]>(`${this.baseUrl}/categories/getAll`);
+  }
+
   createCategory(payload: CreateCategoryRequest): Observable<Category> {
     return this.http.post<Category>(`${this.baseUrl}/categories/create`, payload);
   }
 
-  createSong(payload: CreateSongRequest): Observable<Song> {
-    return this.http.post<Song>(`${this.baseUrl}/songs/create`, payload);
+  // --- PLAYLIST ENDPOINTS ---
+  createPlaylist(payload: CreatePlaylistRequest): Observable<Playlist> {
+    return this.http.post<Playlist>(`${this.baseUrl}/playlists/create`, payload);
+  }
+
+  addSongToPlaylist(playlistId: number, songId: number): Observable<any> {
+    return this.http.post(`${this.baseUrl}/playlists/${playlistId}/songs/${songId}`, {}, { responseType: 'text' });
+  }
+
+  removeSongFromPlaylist(playlistId: number, songId: number): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/playlists/${playlistId}/songs/${songId}`);
+  }
+
+  getMyPlaylists(): Observable<Playlist[]> {
+    return this.http.get<Playlist[]>(`${this.baseUrl}/users/me/playlists`);
+  }
+
+  getPlaylistSongs(playlistId: number): Observable<Song[]> {
+    return this.http.get<Song[]>(`${this.baseUrl}/playlists/${playlistId}/songs`);
   }
 }
