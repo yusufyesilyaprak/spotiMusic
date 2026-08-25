@@ -9,6 +9,7 @@ import {
   Category,
   Song,
   Playlist,
+  Country,
   CreateArtistRequest,
   CreateCategoryRequest,
   CreateSongRequest,
@@ -32,6 +33,7 @@ export class DashboardComponent implements OnInit {
   protected artists: Artist[] = [];
   protected categories: Category[] = [];
   protected playlists: Playlist[] = [];
+  protected countries: Country[] = [];
 
   // State variables
   protected loadingSongs = false;
@@ -182,6 +184,7 @@ export class DashboardComponent implements OnInit {
     if (this.isAdmin) {
       this.refreshArtists();
       this.refreshCategories();
+      this.refreshCountries()
     }
     this.refreshPlaylists();
   }
@@ -217,5 +220,12 @@ export class DashboardComponent implements OnInit {
 
   private handleError(error: { error?: { message?: string } }): void {
     this.errorMessage = error.error?.message ?? 'An unexpected error occurred.';
+  }
+
+  private refreshCountries(): void {
+    this.api.getCountries().subscribe({
+      next: (countries) => this.countries = countries,
+      error: (err) => this.handleError(err)
+    });
   }
 }

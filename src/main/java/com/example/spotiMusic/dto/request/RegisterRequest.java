@@ -9,9 +9,11 @@ import lombok.Data;
 public class RegisterRequest {
 
     @NotBlank(message = "First name cannot be blank.")
+    @Size(min = 3, message = "First name must be at least 3 characters long.")
     private String firstName;
 
     @NotBlank(message = "Last name cannot be blank.")
+    @Size(min = 2, message = "Last name must be at least 2 characters long.")
     private String lastName;
 
     @NotBlank(message = "Email cannot be blank.")

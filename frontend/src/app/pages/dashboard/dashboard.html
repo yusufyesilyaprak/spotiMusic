@@ -21,7 +21,12 @@
       <h2>Add Artist</h2>
       <form [formGroup]="artistForm" (ngSubmit)="createArtist()">
         <label><span>Artist Name</span><input type="text" formControlName="name" placeholder="The Weeknd" /></label>
-        <label><span>Country</span><input type="text" formControlName="country" placeholder="Canada" /></label>
+        <label><span>Country</span>
+          <select formControlName="country">
+            <option value="">Select a country</option>
+            <option *ngFor="let c of countries" [value]="c.name">{{ c.name }}</option>
+          </select>
+        </label>
         <label><span>Birth Date</span><input type="date" formControlName="birthDate" /></label>
         <label><span>Biography</span><textarea formControlName="biography" rows="4" placeholder="Short biography"></textarea></label>
         <button type="submit">Create Artist</button>

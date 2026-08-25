@@ -6,6 +6,17 @@
   font-family: 'Space Grotesk', sans-serif;
 }
 
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+
+select option {
+  background-color: #1c1c1c;
+  color: #ffffff;
+}
+
 * {
   box-sizing: border-box;
 }
