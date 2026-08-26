@@ -5,16 +5,20 @@ import com.example.spotiMusic.dto.request.SongUpdateRequest;
 import com.example.spotiMusic.dto.response.SongResponse;
 import com.example.spotiMusic.entity.ArtistEntity;
 import com.example.spotiMusic.entity.CategoryEntity;
+import com.example.spotiMusic.entity.PlaylistEntity;
 import com.example.spotiMusic.entity.SongEntity;
 import com.example.spotiMusic.exception.ArtistNotFoundException;
 import com.example.spotiMusic.exception.CategoryNotFoundException;
 import com.example.spotiMusic.exception.SongNotFoundException;
+import com.example.spotiMusic.repository.PlaylistRepository;
 import com.example.spotiMusic.service.iservice.ISongService;
 import com.example.spotiMusic.repository.ArtistRepository;
 import com.example.spotiMusic.repository.CategoryRepository;
 import com.example.spotiMusic.repository.SongRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -87,12 +91,13 @@ public class SongService implements ISongService {
         SongEntity updatedEntity = songRepository.save(existingEntity);
         return mapToResponse(updatedEntity);
     }
+    private final PlaylistRepository playlistRepository;
 
+    @Transactional
     @Override
     public void deleteSong(Long id) {
-        if (!songRepository.existsById(id)) {
-            throw new SongNotFoundException("Song not found with id: " + id);
-        }
+        songRepository.removeSongFromAllPlaylists(id);
+
         songRepository.deleteById(id);
     }
 

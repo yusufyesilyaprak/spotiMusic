@@ -2,6 +2,9 @@ package com.example.spotiMusic.repository;
 
 import com.example.spotiMusic.entity.SongEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -21,4 +24,10 @@ public interface SongRepository extends JpaRepository<SongEntity, Long> {
     List<SongEntity> findByReleaseDateAfter(LocalDate releaseDate);
 
     List<SongEntity> findByActiveAndReleaseDateAfter(Boolean active, LocalDate releaseDate);
+
+    boolean existsByName(String name);
+
+    @Modifying
+    @Query(value = "DELETE FROM playlist_songs WHERE song_id = :songId", nativeQuery = true)
+    void removeSongFromAllPlaylists(@Param("songId") Long songId);
 }

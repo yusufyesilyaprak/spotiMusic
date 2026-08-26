@@ -109,6 +109,10 @@ export class ApiService {
     return this.http.get<Song[]>(`${this.baseUrl}/songs/getAll`);
   }
 
+  deleteSong(songId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/songs/delete/${songId}`);
+  }
+
   createSong(payload: CreateSongRequest): Observable<Song> {
     return this.http.post<Song>(`${this.baseUrl}/songs/create`, payload);
   }
@@ -139,6 +143,10 @@ export class ApiService {
   // --- PLAYLIST ENDPOINTS ---
   createPlaylist(payload: CreatePlaylistRequest): Observable<Playlist> {
     return this.http.post<Playlist>(`${this.baseUrl}/playlists/create`, payload);
+  }
+
+  deletePlaylist(playlistId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/playlists/delete/${playlistId}`);
   }
 
   addSongToPlaylist(playlistId: number, songId: number): Observable<any> {

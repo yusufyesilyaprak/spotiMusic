@@ -189,6 +189,18 @@ export class DashboardComponent implements OnInit {
     this.refreshPlaylists();
   }
 
+  protected deleteSong(id: number): void {
+    if (confirm('Are you sure you want to delete this song?')) {
+      this.api.deleteSong(id).subscribe({
+        next: () => {
+          this.statusMessage = 'Song successfully deleted.';
+          this.refreshSongs();
+        },
+        error: (err) => this.handleError(err)
+      });
+    }
+  }
+
   private refreshSongs(): void {
     this.loadingSongs = true;
     this.api.getSongs().pipe(finalize(() => (this.loadingSongs = false))).subscribe({
@@ -209,6 +221,18 @@ export class DashboardComponent implements OnInit {
       next: (categories) => this.categories = categories,
       error: (err) => this.handleError(err)
     });
+  }
+
+  protected deletePlaylist(id: number): void {
+    if (confirm('Are you sure you want to delete this playlist?')) {
+      this.api.deletePlaylist(id).subscribe({
+        next: () => {
+          this.statusMessage = 'Playlist successfully deleted.';
+          this.refreshPlaylists();
+        },
+        error: (err) => this.handleError(err)
+      });
+    }
   }
 
   private refreshPlaylists(): void {

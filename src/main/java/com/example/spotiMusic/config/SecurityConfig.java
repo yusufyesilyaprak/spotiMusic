@@ -36,6 +36,10 @@ public class SecurityConfig {
                         // Public Endpoints
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/songs/**", "/api/artists/**", "/api/categories/**").permitAll()
+
+                        // Swagger & OpenAPI Endpoints
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated()
                 )

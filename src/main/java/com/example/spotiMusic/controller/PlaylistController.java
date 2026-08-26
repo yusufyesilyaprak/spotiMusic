@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.security.Principal;
 import java.util.List;
@@ -63,5 +65,11 @@ public class PlaylistController {
             Principal principal
     ) {
         return ResponseEntity.ok(playlistService.getPlaylistSongs(playlistId, principal.getName()));
+    }
+
+    @DeleteMapping("playlists/delete/{id}")
+    public ResponseEntity<Void> deletePlaylist(@PathVariable("id") Long id) {
+        playlistService.deletePlaylist(id);
+        return ResponseEntity.ok().build();
     }
 }

@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -73,6 +74,14 @@ public class PlaylistService implements IPlaylistService {
 
         playlist.getSongs().remove(song);
         playlistRepository.save(playlist);
+    }
+
+    @Transactional
+    @Override
+    public void deletePlaylist(Long id) {
+        playlistRepository.removeAllSongsFromPlaylist(id);
+
+        playlistRepository.deleteById(id);
     }
 
     @Override

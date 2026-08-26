@@ -111,6 +111,14 @@
         <article class="song-card" *ngFor="let playlist of playlists">
           <div class="song-topline">
             <h3>{{ playlist.name }}</h3>
+
+            <!-- DELETE PLAYLIST BUTTON (Visible to the owner/everyone) -->
+            <button type="button" class="delete-btn" (click)="deletePlaylist(playlist.id)" title="Delete Playlist">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
           </div>
           <p>{{ playlist.description || 'No description provided.' }}</p>
         </article>
@@ -118,8 +126,8 @@
     </article>
   </section>
 
-  <!-- ALL SONGS LIST (Visible only to ADMIN) -->
-  <section class="grid lower-grid" *ngIf="isAdmin">
+  <!-- ALL SONGS LIST (Visible to EVERYONE, Actions restricted to ADMIN) -->
+  <section class="grid lower-grid">
     <article class="panel wide" style="grid-column: span 4;">
       <div class="panel-heading">
         <h2>All System Songs</h2>
@@ -130,13 +138,32 @@
       <div *ngIf="!loadingSongs && songs.length === 0" class="empty-state">No songs registered in the system yet.</div>
 
       <div class="song-list" *ngIf="songs.length > 0">
-        <article class="song-card" *ngFor="let song of songs; trackBy: trackBySongId">
-          <div class="song-topline">
+        <article class="song-card row-layout" *ngFor="let song of songs; trackBy: trackBySongId">
+
+          <div class="song-col song-title">
             <h3>{{ song.name }}</h3>
+          </div>
+
+          <div class="song-col song-artist">
+            <p>{{ song.artist.name }} • {{ song.category.name }}</p>
+          </div>
+
+          <div class="song-col song-meta">
+            <p>Duration: {{ song.duration }} sec | Release: {{ song.releaseDate || 'Not specified' }}</p>
+          </div>
+
+          <div class="song-col song-actions">
+            <!-- DELETE SONG BUTTON (Visible only to ADMIN) -->
+            <button *ngIf="isAdmin" type="button" class="delete-btn" (click)="deleteSong(song.id)" title="Delete Song">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+
             <span class="pill" [class.inactive]="!song.active">{{ song.active ? 'Active' : 'Inactive' }}</span>
           </div>
-          <p>{{ song.artist.name }} • {{ song.category.name }}</p>
-          <p>Duration: {{ song.duration }} sec | Release: {{ song.releaseDate || 'Not specified' }}</p>
+
         </article>
       </div>
     </article>
