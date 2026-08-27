@@ -15,7 +15,7 @@ public class SwaggerConfig {
     public OpenAPI customOpenAPI() {
         final String securitySchemeName = "bearerAuth";
         return new OpenAPI()
-                .info(new Info().title("SpotiMusic API").version("1.0").description("SpotiMusic Backend API Dokümantasyonu"))
+                .info(new Info().title("SpotiMusic API").version("1.0").description("SpotiMusic Backend API Documentation"))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName, new SecurityScheme()
