@@ -69,7 +69,7 @@ public class DataSeederConfig implements CommandLineRunner {
         }
 
 // 5. ADD SAMPLE SONGS
-        // YYYY-MM-DD
+
         addSongIfNotExists("Kış Güneşi", 235, "Tarkan", "Pop", "1994-05-17");
         addSongIfNotExists("Şımarık", 195, "Tarkan", "Pop", "1997-07-16");
         addSongIfNotExists("Bir Kadın Çizeceksin", 240, "Manga", "Rock", "2004-12-14");
@@ -80,7 +80,7 @@ public class DataSeederConfig implements CommandLineRunner {
         System.out.println("--> Initial data (Countries, Categories, Artists, Songs) successfully checked and added!");
     }
 
-    // Helper method updated to include releaseDate
+
     private void addSongIfNotExists(String songName, int duration, String artistName, String categoryName, String releaseDateStr) {
         if (!songRepository.existsByName(songName)) {
             ArtistEntity artist = artistRepository.findByName(artistName).orElse(null);

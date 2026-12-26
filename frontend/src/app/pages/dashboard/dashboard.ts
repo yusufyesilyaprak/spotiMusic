@@ -164,6 +164,7 @@ export class DashboardComponent implements OnInit {
       next: () => {
         this.statusMessage = 'Song successfully added to the playlist.';
         this.addToPlaylistForm.reset({ playlistId: 0, songId: 0 });
+        this.refreshPlaylists();
       },
       error: (err) => this.handleError(err)
     });
@@ -242,14 +243,34 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  private handleError(error: { error?: { message?: string } }): void {
-    this.errorMessage = error.error?.message ?? 'An unexpected error occurred.';
-  }
-
   private refreshCountries(): void {
     this.api.getCountries().subscribe({
       next: (countries) => this.countries = countries,
       error: (err) => this.handleError(err)
     });
+  }
+
+  private handleError(err: any): void {
+    console.error('API Error:', err);
+
+    if (err.error) {
+      // If the error is a stringified JSON, parse it to extract the message
+      if (typeof err.error === 'string') {
+        try {
+          const parsedError = JSON.parse(err.error);
+          this.errorMessage = parsedError.message || err.error;
+        } catch {
+          this.errorMessage = err.error;
+        }
+        return;
+      }
+
+      if (typeof err.error === 'object' && err.error.message) {
+        this.errorMessage = err.error.message;
+        return;
+      }
+    }
+
+    this.errorMessage = err.message || 'An unexpected error occurred. Please try again.';
   }
 }

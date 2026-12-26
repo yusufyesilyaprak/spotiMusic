@@ -29,7 +29,6 @@ public class PlaylistServiceTest {
     @Mock
     private SongRepository songRepository;
 
-    // Servisin kullanıcı ID'sini bulabilmesi için UserRepository mock olarak eklendi
     @Mock
     private UserRepository userRepository;
 
@@ -122,7 +121,7 @@ public class PlaylistServiceTest {
         verify(playlistRepository, never()).save(any(PlaylistEntity.class));
     }
 
-    // 4. Çalma listesi sorunsuz bir şekilde siliniyor mu?
+    // 4. Is the playlist deleted successfully?
     @Test
     void shouldDeletePlaylistSuccessfully() {
         // Arrange
@@ -138,18 +137,18 @@ public class PlaylistServiceTest {
         verify(playlistRepository, times(1)).deleteById(playlistId);
     }
 
-    // 5. Kullanıcının kendi çalma listeleri getiriliyor mu?
+    // 5. Are the user's own playlists retrieved?
     @Test
     void shouldGetUserPlaylistsSuccessfully() {
         // Arrange
         String username = "testuser@gmail.com";
         Long userId = 1L;
 
-        // Kullanıcıyı ve çalma listesini oluşturuyoruz
+        // Create user and playlist
         UserEntity user = UserEntity.builder().id(userId).email(username).build();
         PlaylistEntity playlist = PlaylistEntity.builder().id(1L).name("My Hits").build();
 
-        // Servisin içeride önce kullanıcıyı bulup, sonra ID'siyle çalma listesini çektiğini varsayıyoruz
+        // Assuming the service first finds the user, then fetches the playlist by their ID
         when(userRepository.findByEmail(username)).thenReturn(Optional.of(user));
         when(playlistRepository.findByUserId(userId)).thenReturn(List.of(playlist));
 
@@ -160,7 +159,7 @@ public class PlaylistServiceTest {
         assertNotNull(responseList);
         assertFalse(responseList.isEmpty());
 
-        // İki metodun da başarıyla çağrıldığını doğruluyoruz
+        // Verify both methods are called successfully
         verify(userRepository, times(1)).findByEmail(username);
         verify(playlistRepository, times(1)).findByUserId(userId);
     }
@@ -191,7 +190,6 @@ public class PlaylistServiceTest {
         when(playlistRepository.save(any(PlaylistEntity.class))).thenReturn(savedPlaylist);
 
         // Act
-        // Note: Make sure the return type matches your mapping logic
         var response = playlistService.createPlaylist(request, userEmail);
 
         // Assert
@@ -252,7 +250,7 @@ public class PlaylistServiceTest {
         SongEntity song = SongEntity.builder().id(songId).name("Target Song").build();
 
         List<SongEntity> songs = new ArrayList<>();
-        songs.add(song); // The song is in the playlist
+        songs.add(song);
 
         PlaylistEntity playlist = PlaylistEntity.builder()
                 .id(playlistId)
@@ -353,5 +351,58 @@ public class PlaylistServiceTest {
         assertNotNull(responseList);
         assertEquals(1, responseList.size());
 
+    }
+
+    // ==========================================
+    // JACOCO LAMBDA COVERAGE TESTS (NOT FOUND SCENARIOS)
+    // ==========================================
+
+    @Test
+    void shouldThrowExceptionWhenPlaylistNotFound() {
+        // Arrange: When the playlist repository returns empty (Optional.empty)
+        Long playlistId = 99L;
+        when(playlistRepository.findById(playlistId)).thenReturn(Optional.empty());
+
+        // Act & Assert: Verify that it enters the lambda and throws an exception
+        assertThrows(RuntimeException.class, () -> {
+            // We can use addSongToPlaylist to trigger the internal getPlaylistAndVerifyOwnership method
+            playlistService.addSongToPlaylist(playlistId, 1L, "testuser@gmail.com");
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenSongNotFoundDuringAdd() {
+        // Arrange: When the playlist exists, but the song to be added does not
+        Long playlistId = 1L;
+        Long songId = 99L;
+        String username = "testuser@gmail.com";
+
+        UserEntity owner = UserEntity.builder().email(username).build();
+        PlaylistEntity playlist = PlaylistEntity.builder()
+                .id(playlistId)
+                .user(owner)
+                .songs(new ArrayList<>())
+                .build();
+
+        when(playlistRepository.findById(playlistId)).thenReturn(Optional.of(playlist));
+        when(songRepository.findById(songId)).thenReturn(Optional.empty()); // Song not found (triggers the lambda)
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> {
+            playlistService.addSongToPlaylist(playlistId, songId, username);
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUserNotFoundByEmail() {
+        // Arrange: When the user repository returns empty
+        String username = "unknown@gmail.com";
+        when(userRepository.findByEmail(username)).thenReturn(Optional.empty()); // User not found (triggers the lambda)
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> {
+            // We can call any method that triggers getUserByEmail
+            playlistService.getUserPlaylists(username);
+        });
     }
 }

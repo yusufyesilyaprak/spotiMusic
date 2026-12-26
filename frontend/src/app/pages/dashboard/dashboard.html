@@ -14,9 +14,7 @@
 
   <section *ngIf="errorMessage" class="alert error">{{ errorMessage }}</section>
 
-  <!-- ADMIN MANAGEMENT GRID (Visible only to ADMIN) -->
   <section class="grid" *ngIf="isAdmin">
-    <!-- ADD ARTIST -->
     <article class="panel">
       <h2>Add Artist</h2>
       <form [formGroup]="artistForm" (ngSubmit)="createArtist()">
@@ -33,7 +31,6 @@
       </form>
     </article>
 
-    <!-- ADD CATEGORY -->
     <article class="panel">
       <h2>Add Category</h2>
       <form [formGroup]="categoryForm" (ngSubmit)="createCategory()">
@@ -43,7 +40,6 @@
       </form>
     </article>
 
-    <!-- ADD SONG -->
     <article class="panel wide">
       <div class="panel-heading"><h2>Add Song</h2></div>
       <form class="song-form" [formGroup]="songForm" (ngSubmit)="createSong()">
@@ -71,9 +67,7 @@
     </article>
   </section>
 
-  <!-- USER PLAYLIST GRID (Visible to EVERYONE) -->
   <section class="grid lower-grid">
-    <!-- CREATE PLAYLIST -->
     <article class="panel">
       <h2>Create Playlist</h2>
       <form [formGroup]="playlistForm" (ngSubmit)="createPlaylist()">
@@ -83,7 +77,6 @@
       </form>
     </article>
 
-    <!-- ADD SONG TO PLAYLIST -->
     <article class="panel">
       <h2>Add Song to Playlist</h2>
       <form [formGroup]="addToPlaylistForm" (ngSubmit)="addSongToPlaylist()">
@@ -103,16 +96,14 @@
       </form>
     </article>
 
-    <!-- MY PLAYLISTS -->
     <article class="panel wide">
       <div class="panel-heading"><h2>My Playlists</h2></div>
       <div *ngIf="playlists.length === 0" class="empty-state">You haven't created any playlists yet.</div>
+
       <div class="song-list" *ngIf="playlists.length > 0">
         <article class="song-card" *ngFor="let playlist of playlists">
           <div class="song-topline">
             <h3>{{ playlist.name }}</h3>
-
-            <!-- DELETE PLAYLIST BUTTON (Visible to the owner/everyone) -->
             <button type="button" class="delete-btn" (click)="deletePlaylist(playlist.id)" title="Delete Playlist">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 6h18"></path>
@@ -121,12 +112,25 @@
             </button>
           </div>
           <p>{{ playlist.description || 'No description provided.' }}</p>
+
+          <div *ngIf="playlist.songs && playlist.songs.length > 0" style="margin-top: 12px; padding-left: 12px; border-left: 2px solid #4ade80;">
+            <h4 style="font-size: 0.85rem; font-weight: 600; color: #d1d5db; margin-bottom: 6px;">Songs:</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #9ca3af;">
+              <li *ngFor="let song of playlist.songs" style="margin-bottom: 4px;">
+                🎵 {{ song.name }} <span style="font-size: 0.75rem; color: #6b7280;">({{ song.duration }} sec)</span>
+              </li>
+            </ul>
+          </div>
+
+          <div *ngIf="!playlist.songs || playlist.songs.length === 0" style="margin-top: 12px; padding-left: 12px;">
+            <p style="font-size: 0.8rem; color: #6b7280; font-style: italic;">No songs in this playlist yet.</p>
+          </div>
+
         </article>
       </div>
     </article>
   </section>
 
-  <!-- ALL SONGS LIST (Visible to EVERYONE, Actions restricted to ADMIN) -->
   <section class="grid lower-grid">
     <article class="panel wide" style="grid-column: span 4;">
       <div class="panel-heading">
@@ -145,7 +149,7 @@
           </div>
 
           <div class="song-col song-artist">
-            <p>{{ song.artist.name }} • {{ song.category.name }}</p>
+            <p>{{ song.artist?.name }} • {{ song.category?.name }}</p>
           </div>
 
           <div class="song-col song-meta">
@@ -153,7 +157,6 @@
           </div>
 
           <div class="song-col song-actions">
-            <!-- DELETE SONG BUTTON (Visible only to ADMIN) -->
             <button *ngIf="isAdmin" type="button" class="delete-btn" (click)="deleteSong(song.id)" title="Delete Song">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 6h18"></path>

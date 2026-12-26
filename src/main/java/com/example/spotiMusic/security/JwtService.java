@@ -16,8 +16,7 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    // Secret key for encryption (Normally stored in application.properties or environment variables)
-    // Must be at least 256-bit long and Base64 encoded.
+    // Secret key for encryption
     private static final String SECRET_KEY = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
 
     // 1. Generate Token

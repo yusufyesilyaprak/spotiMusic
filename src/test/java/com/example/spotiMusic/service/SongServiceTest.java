@@ -437,4 +437,44 @@ class SongServiceTest {
         // Verifies the branch where if active is null, it defaults to true
         verify(songRepository, times(1)).save(argThat(song -> song.getActive() == true));
     }
+
+    @Test
+    void shouldThrowExceptionWhenUpdateSongArtistNotFound() {
+        // Arrange
+        Long songId = 1L;
+        SongUpdateRequest request = new SongUpdateRequest();
+        request.setArtistId(99L);
+        request.setCategoryId(1L);
+
+        SongEntity existingSong = SongEntity.builder().id(songId).build();
+
+        when(songRepository.findById(songId)).thenReturn(Optional.of(existingSong));
+        when(artistRepository.findById(request.getArtistId())).thenReturn(Optional.empty()); // Triggers lambda$updateSong$4
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> {
+            songService.updateSong(songId, request);
+        });
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdateSongCategoryNotFound() {
+        // Arrange
+        Long songId = 1L;
+        SongUpdateRequest request = new SongUpdateRequest();
+        request.setArtistId(1L);
+        request.setCategoryId(99L);
+
+        SongEntity existingSong = SongEntity.builder().id(songId).build();
+        ArtistEntity artist = ArtistEntity.builder().id(1L).build();
+
+        when(songRepository.findById(songId)).thenReturn(Optional.of(existingSong));
+        when(artistRepository.findById(request.getArtistId())).thenReturn(Optional.of(artist));
+        when(categoryRepository.findById(request.getCategoryId())).thenReturn(Optional.empty()); // Triggers lambda$updateSong$5
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> {
+            songService.updateSong(songId, request);
+        });
+    }
 }

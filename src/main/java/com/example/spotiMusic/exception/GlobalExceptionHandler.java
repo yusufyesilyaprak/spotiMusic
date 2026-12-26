@@ -1,6 +1,7 @@
 package com.example.spotiMusic.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
@@ -33,8 +34,7 @@ public class GlobalExceptionHandler {
         return createErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI());
     }
 
-
-    // 2. Conflict (409) Exceptions (e.g., category or artist name conflicts)
+    // 2. Conflict (409) Exceptions
     @ExceptionHandler({
             CategoryAlreadyExistsException.class,
             ArtistAlreadyExistsException.class,
@@ -43,11 +43,11 @@ public class GlobalExceptionHandler {
             SongAlreadyInPlaylistException.class
     })
     @ResponseStatus(HttpStatus.CONFLICT)
-    public Map<String, Object> handleSongAlreadyInPlaylistException(SongAlreadyInPlaylistException ex, HttpServletRequest request) {
+    public Map<String, Object> handleConflictExceptions(RuntimeException ex, HttpServletRequest request) {
         return createErrorResponse(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
     }
 
-    // 3. Validation (400) Exceptions (for @Valid annotations)
+    // 3. Validation (400) Exceptions
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> handleValidationExceptions(MethodArgumentNotValidException ex) {
@@ -65,15 +65,15 @@ public class GlobalExceptionHandler {
         return response;
     }
 
-    // 4.Malformed JSON or Invalid Data Format (e.g., Wrong Date Format) (400)
+    // 4. Malformed JSON or Invalid Data Format (400)
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        String message = "Malformed JSON request or invalid data format. Please check your date formats (e.g., YYYY-MM-DD) and data types.";
+        String message = "Malformed JSON request or invalid data format. Please check your inputs.";
         return createErrorResponse(HttpStatus.BAD_REQUEST, message, request.getRequestURI());
     }
 
-    // 5.Type Mismatch (e.g., Entering a string instead of a Long ID in the URL) (400)
+    // 5. Type Mismatch (400)
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
@@ -82,7 +82,7 @@ public class GlobalExceptionHandler {
         return createErrorResponse(HttpStatus.BAD_REQUEST, message, request.getRequestURI());
     }
 
-    // 6.Missing Request Parameters (e.g., Forgot to send '?name=' in search endpoint) (400)
+    // 6. Missing Request Parameters (400)
     @ExceptionHandler(MissingServletRequestParameterException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, Object> handleMissingParams(MissingServletRequestParameterException ex, HttpServletRequest request) {
@@ -90,7 +90,7 @@ public class GlobalExceptionHandler {
         return createErrorResponse(HttpStatus.BAD_REQUEST, message, request.getRequestURI());
     }
 
-    // 7.Http Method Not Supported (e.g., Sending POST to a GET endpoint) (405)
+    // 7. Http Method Not Supported (405)
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     public Map<String, Object> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
@@ -98,31 +98,40 @@ public class GlobalExceptionHandler {
         return createErrorResponse(HttpStatus.METHOD_NOT_ALLOWED, message, request.getRequestURI());
     }
 
-    // 8. ALL OTHER UNEXPECTED ERRORS (500) - Fallback
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public Map<String, Object> handleAllOtherExceptions(Exception ex, HttpServletRequest request) {
-        ex.printStackTrace();
-        return createErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected server error occurred: " + ex.getMessage(), // Simplified the message slightly for security
-                request.getRequestURI()
-        );
-    }
-    // 9. Unauthorized (401) Exceptions for Login
+    // 8. Unauthorized (401) Exceptions
     @ExceptionHandler(InvalidCredentialsException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Map<String, Object> handleInvalidCredentialsException(InvalidCredentialsException ex, HttpServletRequest request) {
         return createErrorResponse(HttpStatus.UNAUTHORIZED, ex.getMessage(), request.getRequestURI());
     }
-    // 10. Handle Access Denied Exceptions (403 Forbidden)
+
+    // 9. Access Denied (403) Exceptions
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Map<String, Object> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
         return createErrorResponse(HttpStatus.FORBIDDEN, ex.getMessage(), request.getRequestURI());
     }
 
-    // Custom error message template builder
+    // 10. Data Integrity Violation (409)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest request) {
+        String message = "This record cannot be deleted or updated because it is being used by other data in the system. Please delete the related data first.";
+        return createErrorResponse(HttpStatus.CONFLICT, message, request.getRequestURI());
+    }
+
+    // 11. Fallback for All Unexpected Errors (500)
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Map<String, Object> handleAllOtherExceptions(Exception ex, HttpServletRequest request) {
+        ex.printStackTrace();
+        return createErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected server error occurred: " + ex.getMessage(),
+                request.getRequestURI()
+        );
+    }
+
     private Map<String, Object> createErrorResponse(HttpStatus status, String message, String path) {
         Map<String, Object> response = new HashMap<>();
         response.put("timestamp", LocalDateTime.now());

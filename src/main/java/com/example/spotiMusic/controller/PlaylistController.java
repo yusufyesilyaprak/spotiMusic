@@ -42,7 +42,7 @@ public class PlaylistController {
         return ResponseEntity.ok("Song added to playlist successfully.");
     }
 
-    // 3. Remove a song from a playlist (Updated to return 204 No Content)
+    // 3. Remove a song from a playlist
     @DeleteMapping("/playlists/{playlistId}/songs/{songId}")
     public ResponseEntity<Void> removeSongFromPlaylist(
             @PathVariable Long playlistId,

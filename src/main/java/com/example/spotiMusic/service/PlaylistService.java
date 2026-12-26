@@ -84,6 +84,7 @@ public class PlaylistService implements IPlaylistService {
         playlistRepository.deleteById(id);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<PlaylistResponse> getUserPlaylists(String userEmail) {
         UserEntity user = getUserByEmail(userEmail);
@@ -130,11 +131,18 @@ public class PlaylistService implements IPlaylistService {
 
         int count = (playlist.getSongs() != null) ? playlist.getSongs().size() : 0;
 
+        List<SongResponse> songResponses = (playlist.getSongs() != null)
+                ? playlist.getSongs().stream()
+                .map(song -> com.example.spotiMusic.mapper.SongMapper.toResponse(song))
+                .collect(Collectors.toList())
+                : java.util.Collections.emptyList();
+
         return PlaylistResponse.builder()
                 .id(playlist.getId())
                 .name(playlist.getName())
                 .description(playlist.getDescription())
                 .songCount(count)
+                .songs(songResponses)
                 .build();
     }
 }

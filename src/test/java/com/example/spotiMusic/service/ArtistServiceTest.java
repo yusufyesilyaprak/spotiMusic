@@ -156,7 +156,6 @@ class ArtistServiceTest {
         assertNotNull(response);
         assertEquals("Same Name", response.getName());
         assertEquals("Updated bio", response.getBiography());
-        // existsByName should NOT be called because the name didn't change
         verify(artistRepository, never()).existsByName(anyString());
         verify(artistRepository, times(1)).save(any(ArtistEntity.class));
     }
