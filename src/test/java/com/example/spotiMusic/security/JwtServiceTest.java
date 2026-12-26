@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SignatureException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,7 @@ class JwtServiceTest {
 
     @BeforeEach
     void setUp() {
-        jwtService = new JwtService();
+        jwtService = new JwtService(SECRET_KEY);
     }
 
     @Test
@@ -36,6 +37,20 @@ class JwtServiceTest {
         // Assert
         assertNotNull(token);
         assertFalse(token.isEmpty());
+    }
+
+    @Test
+    void shouldGenerateRandomKeyWhenSecretIsBlank() {
+        // Arrange
+        String email = "testuser@gmail.com";
+        JwtService randomKeyService = new JwtService("");
+
+        // Act
+        String token = randomKeyService.generateToken(email);
+
+        // Assert
+        assertTrue(randomKeyService.isTokenValid(token, email));
+        assertThrows(SignatureException.class, () -> jwtService.extractUserEmail(token));
     }
 
     @Test

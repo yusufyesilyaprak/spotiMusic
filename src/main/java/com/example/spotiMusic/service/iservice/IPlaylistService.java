@@ -10,7 +10,7 @@ public interface IPlaylistService {
     PlaylistResponse createPlaylist(PlaylistCreateRequest request, String userEmail);
     void addSongToPlaylist(Long playlistId, Long songId, String userEmail);
     void removeSongFromPlaylist(Long playlistId, Long songId, String userEmail);
-    void deletePlaylist(Long id);
+    void deletePlaylist(Long id, String userEmail);
     List<PlaylistResponse> getUserPlaylists(String userEmail);
     List<SongResponse> getPlaylistSongs(Long playlistId, String userEmail);
 }

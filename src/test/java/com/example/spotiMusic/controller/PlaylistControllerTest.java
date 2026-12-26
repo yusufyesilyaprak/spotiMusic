@@ -119,10 +119,11 @@ class PlaylistControllerTest {
     @Test
     void shouldDeletePlaylist() throws Exception {
         // Arrange
-        doNothing().when(playlistService).deletePlaylist(1L);
+        doNothing().when(playlistService).deletePlaylist(1L, "testuser@gmail.com");
 
         // Act & Assert
-        mockMvc.perform(delete("/api/playlists/delete/{id}", 1L))
+        mockMvc.perform(delete("/api/playlists/delete/{id}", 1L)
+                        .principal(getMockPrincipal()))
                 .andExpect(status().isOk());
     }
 }

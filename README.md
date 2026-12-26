@@ -51,6 +51,8 @@ admin@spotimusic.com / admin1234
 
 This account only exists in the local in-memory database. All data is reset when the backend stops.
 
+The backend creates a random JWT key on every start. To use a fixed one, set the `JWT_SECRET` environment variable to a Base64 value of at least 256 bits.
+
 ## API overview
 
 Full documentation: http://localhost:8080/swagger-ui.html
@@ -58,7 +60,7 @@ Full documentation: http://localhost:8080/swagger-ui.html
 | Area | Base path | Access |
 |---|---|---|
 | Auth | `/api/auth` | Public |
-| Songs, artists, categories | `/api/songs`, `/api/artists`, `/api/categories` | Reading is public, writing needs a token |
+| Songs, artists, categories | `/api/songs`, `/api/artists`, `/api/categories` | Reading is public, writing is for admins only |
 | Playlists | `/api/playlists`, `/api/users/me/playlists` | Needs a token |
 | Countries | `/api/countries` | Needs a token |
 
@@ -84,6 +86,6 @@ frontend/        Angular app
 sh mvnw test
 ```
 
-There are 126 tests. JUnit 5 and Mockito cover the service, controller, mapper and security classes.
+There are 132 tests. JUnit 5 and Mockito cover the service, controller, mapper and security classes. A few integration tests check the access rules with real tokens.
 
 The same command creates a JaCoCo coverage report at `target/site/jacoco/index.html`.
