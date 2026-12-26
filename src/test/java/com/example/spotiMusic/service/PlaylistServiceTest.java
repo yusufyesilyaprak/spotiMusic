@@ -126,15 +126,39 @@ public class PlaylistServiceTest {
     void shouldDeletePlaylistSuccessfully() {
         // Arrange
         Long playlistId = 1L;
+        String username = "testuser@gmail.com";
+        PlaylistEntity playlist = PlaylistEntity.builder()
+                .id(playlistId)
+                .user(UserEntity.builder().email(username).build())
+                .build();
+        when(playlistRepository.findById(playlistId)).thenReturn(Optional.of(playlist));
         doNothing().when(playlistRepository).removeAllSongsFromPlaylist(playlistId);
         doNothing().when(playlistRepository).deleteById(playlistId);
 
         // Act
-        playlistService.deletePlaylist(playlistId);
+        playlistService.deletePlaylist(playlistId, username);
 
         // Assert
         verify(playlistRepository, times(1)).removeAllSongsFromPlaylist(playlistId);
         verify(playlistRepository, times(1)).deleteById(playlistId);
+    }
+
+    @Test
+    void shouldNotDeletePlaylistOfAnotherUser() {
+        // Arrange
+        Long playlistId = 1L;
+        PlaylistEntity playlist = PlaylistEntity.builder()
+                .id(playlistId)
+                .user(UserEntity.builder().email("owner@gmail.com").build())
+                .build();
+        when(playlistRepository.findById(playlistId)).thenReturn(Optional.of(playlist));
+
+        // Act & Assert
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> playlistService.deletePlaylist(playlistId, "other@gmail.com"));
+
+        verify(playlistRepository, never()).removeAllSongsFromPlaylist(any());
+        verify(playlistRepository, never()).deleteById(any());
     }
 
     // 5. Are the user's own playlists retrieved?
