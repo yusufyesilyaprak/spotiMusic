@@ -78,7 +78,9 @@ public class PlaylistService implements IPlaylistService {
 
     @Transactional
     @Override
-    public void deletePlaylist(Long id) {
+    public void deletePlaylist(Long id, String userEmail) {
+        getPlaylistAndVerifyOwnership(id, userEmail);
+
         playlistRepository.removeAllSongsFromPlaylist(id);
 
         playlistRepository.deleteById(id);
