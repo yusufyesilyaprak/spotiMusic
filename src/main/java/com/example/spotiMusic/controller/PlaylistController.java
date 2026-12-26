@@ -68,8 +68,8 @@ public class PlaylistController {
     }
 
     @DeleteMapping("playlists/delete/{id}")
-    public ResponseEntity<Void> deletePlaylist(@PathVariable("id") Long id) {
-        playlistService.deletePlaylist(id);
+    public ResponseEntity<Void> deletePlaylist(@PathVariable("id") Long id, Principal principal) {
+        playlistService.deletePlaylist(id, principal.getName());
         return ResponseEntity.ok().build();
     }
 }
